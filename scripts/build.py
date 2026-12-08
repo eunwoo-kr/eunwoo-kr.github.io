@@ -436,7 +436,7 @@ def hero_facts(site, ctx):
                 if dcfg.get("style") != "groups":
                     continue
                 group_prop = dcfg.get("group_by")
-                for row in sorted(db.get("rows", []), key=_row_order):
+                for row in sorted_rows(db, dcfg):
                     if prop_text(row, group_prop) == hero_cfg.get("education_group", "Education"):
                         name = plain(title_rich(row)).strip()
                         if name:
@@ -452,6 +452,21 @@ def hero_facts(site, ctx):
 
 def _row_order(row):
     return row.get("created_time") or ""
+
+
+def sorted_rows(db, dcfg):
+    """Rows in the order the Notion page shows them.
+
+    The official API does not expose the order rows were dragged into on a view, so
+    `row_order` in the config pins it by page id. Rows it does not list (ones added
+    later) follow, oldest first, the way Notion puts a new row at the bottom."""
+    pinned = {}
+    for i, entry in enumerate(dcfg.get("row_order") or []):
+        if norm_id(entry):
+            pinned.setdefault(norm_id(entry), i)
+    rest = len(pinned)
+    return sorted(db.get("rows", []),
+                  key=lambda r: (pinned.get(norm_id(r.get("id")), rest), _row_order(r)))
 
 
 def home_section(site, ctx, text, heading_rich, blocks):
@@ -560,7 +575,7 @@ def _cell(row, name, ctx):
 
 def groups_block(site, ctx, db, dcfg):
     group_prop = dcfg.get("group_by")
-    rows = sorted(db.get("rows", []), key=_row_order)
+    rows = sorted_rows(db, dcfg)
     order = list(dcfg.get("order") or [])
     for r in rows:
         g = prop_text(r, group_prop)
@@ -588,7 +603,7 @@ def groups_block(site, ctx, db, dcfg):
 
 
 def list_block(site, ctx, db, dcfg):
-    rows = [r for r in sorted(db.get("rows", []), key=_row_order) if plain(title_rich(r)).strip()]
+    rows = [r for r in sorted_rows(db, dcfg) if plain(title_rich(r)).strip()]
     if not rows:
         return ""
     cols = _columns(db, dcfg, None)
@@ -616,7 +631,7 @@ def _contact_link(value):
 def contact_section(site, ctx, sid, heading, prose, db, dcfg):
     group_prop = dcfg.get("group_by", "Type")
     value_props = dcfg.get("value", ["Contact details", "Description"])
-    rows = sorted(db.get("rows", []), key=_row_order)
+    rows = sorted_rows(db, dcfg)
     contact_group = dcfg.get("contact_group", "Contact")
     contacts, groups = [], {}
     for r in rows:

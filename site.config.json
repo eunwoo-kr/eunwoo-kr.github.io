@@ -68,7 +68,17 @@
         "Industry": ["Organization", "Role", "Dates"],
         "Software": ["Organization", "Degree"]
       },
-      "date_columns": ["Dates"]
+      "date_columns": ["Dates"],
+      "row_order": [
+        "e675504fa4ec82928fe28100883fa0ea  Education · Tech University of Korea (TUK) · Nano Semiconductor Engineering",
+        "8225504fa4ec83ccab080177dafb901c  Education · TUK · Mobility Software (Double Major)",
+        "ab65504fa4ec83228bd081948487ba51  Education · TUK · Computer Science (Minor)",
+        "a7a5504fa4ec8297b99981a53a601bda  Experience · KAAMI",
+        "3d95504fa4ec8330a35d8187cb095fdb  Software · Programming languages",
+        "3845504fa4ec83d384b58108e1e43699  Software · Machine learning",
+        "adb5504fa4ec82aa9c4801e04d1be4ee  Software · Languages",
+        "9fe5504fa4ec8378a941811e2cec88b2  Software · Robotics & Vision"
+      ]
     },
     "6635504fa4ec83d59247817646aa69e9": {
       "about": "Let’s get in touch (Contact / Interests tabs)",
@@ -76,7 +86,14 @@
       "group_by": "Type",
       "contact_group": "Contact",
       "value": ["Contact details", "Description"],
-      "order": ["Interests", "References"]
+      "order": ["Interests", "References"],
+      "row_order": [
+        "4165504fa4ec83d9b17b01340398b785  Contact · Email",
+        "76e5504fa4ec8301ac380155a149f55a  Contact · Phone",
+        "42f5504fa4ec811b8652dbd4ab14c74e  Interests · Autonomous Driving",
+        "42f5504fa4ec81998422c580d1c07482  Interests · Semiconductors & Embedded",
+        "42f5504fa4ec81cc851ad0e1de2afe7f  Interests · Robotics & Physical AI"
+      ]
     }
   }
 }
