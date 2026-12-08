@@ -1,0 +1,36 @@
+name: Keep the hourly update running
+
+# GitHub pauses scheduled workflows in a public repository after 60 days without a commit.
+# Edits in Notion are not commits, so once a week this checks the age of the last commit
+# and, when it is 30 days or older, adds an empty commit (no files change). Otherwise it
+# only checks that it would be allowed to push, so a broken setup shows up early.
+on:
+  schedule:
+    - cron: "41 3 * * 1"   # Mondays 03:41 UTC (12:41 in Korea)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # push the empty commit; this job runs no other code
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Add an empty commit if the repository has been quiet for 30 days
+        run: |
+          age=$(( ($(date +%s) - $(git log -1 --format=%ct)) / 86400 ))
+          echo "Last commit: $age day(s) ago."
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --allow-empty -q -m "Keep the hourly Notion update running"
+          if [ "$age" -ge 30 ]; then
+            git push
+            echo "Pushed an empty commit."
+          else
+            git push --dry-run
+            echo "Recent enough: nothing pushed."
+          fi
