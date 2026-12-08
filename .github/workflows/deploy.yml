@@ -1,0 +1,74 @@
+name: Notion → site
+
+on:
+  schedule:
+    - cron: "17 * * * *"   # every hour (UTC); edits in Notion show up within the hour
+  workflow_dispatch:        # Actions tab → "Run workflow" to update right away
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install image and video tools
+        run: |
+          pip install -r requirements.txt
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+
+      - name: Restore media downloaded by earlier runs
+        uses: actions/cache/restore@v4
+        with:
+          path: content/media
+          key: media-${{ github.run_id }}
+          restore-keys: media-
+
+      # If this step fails (wrong token, page not shared, Notion down), the run stops here
+      # and the site that is already online stays exactly as it was.
+      - name: Pull the page from Notion
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        run: python scripts/sync.py
+
+      - name: Keep media for the next run
+        uses: actions/cache/save@v4
+        continue-on-error: true   # "already exists" when nothing changed
+        with:
+          path: content/media
+          key: media-${{ hashFiles('content/media/**') }}
+
+      - name: Build the site
+        run: python scripts/build.py
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

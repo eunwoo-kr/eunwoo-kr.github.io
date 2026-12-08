@@ -1,0 +1,2 @@
+# Optional: shrinks images and stores them as WebP. Without it the site still builds.
+Pillow>=10

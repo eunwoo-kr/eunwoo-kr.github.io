@@ -1,0 +1,79 @@
+{
+  "notion_page_id": "42f5504fa4ec81b4b713c5b72869bdde",
+
+  "site": {
+    "lang": "ko",
+    "brand": "EUNWOO",
+    "title": "",
+    "url": "https://eunwoo-kr.github.io",
+    "og_image": ""
+  },
+
+  "hero": {
+    "facts": ["education", "awards"],
+    "education_group": "Education"
+  },
+
+  "nav_labels": {
+    "Me in a nutshell": "About",
+    "Let’s get in touch": "Contact"
+  },
+
+  "labels": {
+    "view_projects": "View projects",
+    "view_project": "View project",
+    "all": "All",
+    "home": "Home",
+    "projects": "Projects",
+    "award": "Award",
+    "role": "Role",
+    "stack": "Stack",
+    "on_this_page": "On this page",
+    "previous": "Previous",
+    "next": "Next project",
+    "email": "Email",
+    "updated": "Updated",
+    "not_found": "찾는 페이지가 없어요."
+  },
+
+  "databases": {
+    "fdc5504fa4ec83438b63016a32ec5dc8": {
+      "about": "Projects (gallery on the Notion page)",
+      "style": "projects",
+      "sort": "date_desc",
+      "category": "Industry",
+      "date": "날짜",
+      "award": "수상",
+      "role": "역할",
+      "tags": "기술",
+      "cover": "커버",
+      "lead_headings": ["한 줄 요약", "요약", "Summary", "TL;DR"],
+      "slugs": {
+        "03b5504fa4ec83b792dd81bcf58b16c6": "gdgoc-dev-hackathon-2026",
+        "e765504fa4ec83bbb423813ee49962b4": "ai-startup-drone-contest-2026",
+        "c955504fa4ec83d0905501fd0cc15a8e": "amet-2026"
+      }
+    },
+    "1545504fa4ec83708b6d01921c45ab0e": {
+      "about": "Me in a nutshell (Education / Experience / Software tabs)",
+      "style": "groups",
+      "group_by": "Qualification",
+      "order": ["Education", "Industry", "Software"],
+      "labels": {"Industry": "Experience"},
+      "columns": {
+        "Education": ["Organization", "Degree", "Dates"],
+        "Industry": ["Organization", "Role", "Dates"],
+        "Software": ["Organization", "Degree"]
+      },
+      "date_columns": ["Dates"]
+    },
+    "6635504fa4ec83d59247817646aa69e9": {
+      "about": "Let’s get in touch (Contact / Interests tabs)",
+      "style": "contact",
+      "group_by": "Type",
+      "contact_group": "Contact",
+      "value": ["Contact details", "Description"],
+      "order": ["Interests", "References"]
+    }
+  }
+}

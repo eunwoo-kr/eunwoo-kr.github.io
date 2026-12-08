@@ -1,0 +1,9 @@
+# made by scripts/sync.py and scripts/build.py
+content/
+dist/
+
+# the Notion token
+.env
+
+__pycache__/
+.DS_Store

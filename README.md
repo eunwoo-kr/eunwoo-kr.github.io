@@ -1,0 +1,66 @@
+# 노션으로 움직이는 개인 사이트
+
+노션 페이지 **Hi, I’m EUNWOO**(입사 지원용 복제본)를 읽어서 사이트를 만들어요.
+노션에서 글을 고치면 사이트도 따라 바뀌어요(1시간마다 자동, 또는 버튼 한 번).
+
+디자인은 SpaceX 인턴 Gebran Kastoun 님의 포트폴리오(gebran-kastoun.github.io)를 참고했어요.
+큰 이름, 왼쪽 목차와 오른쪽 그림 세 장, 제목은 왼쪽·내용은 오른쪽에 두는 2단 구성,
+파란색 하나만 쓰는 방식을 따랐어요. 코드와 CSS는 새로 썼어요.
+
+## 노션 → 사이트 대응
+
+| 노션 | 사이트 |
+|---|---|
+| 페이지 제목·소개 문단 | 첫 화면의 큰 이름과 소개 |
+| 페이지 커버(움직이는 SVG) | 맨 위 띠 |
+| `Projects` 표 | 프로젝트 목록(그림 3장씩) + 프로젝트마다 상세 페이지 |
+| 프로젝트 글의 `## 제목` | 상세 페이지의 구역(왼쪽 제목, 오른쪽 내용) |
+| `Me in a nutshell` 표 | Education / Experience / Software 줄 |
+| `Let’s get in touch` 표 | 이메일, Interests |
+
+새로 추가한 `##` 구역, 문단, 그림, 영상, 토글, 표도 그대로 나와요.
+
+## 폴더
+
+```
+scripts/sync.py    노션 → content/ (글 내용 JSON + 그림·영상 내려받기)
+scripts/build.py   content/ → dist/ (완성된 사이트)
+assets/style.css   디자인
+site.config.json   설정(노션 페이지 ID, 표마다 보여 주는 방식, 프로젝트 주소)
+.github/workflows/deploy.yml   GitHub에서 1시간마다 동기화·배포
+```
+
+## 처음 한 번 할 일
+
+1. **노션 통합 만들기**: https://www.notion.so/profile/integrations → 새 통합(내부) → 이름 아무거나 → 저장 → "내부 통합 시크릿" 복사
+2. **페이지에 연결**: 노션에서 *Hi, I’m EUNWOO* 페이지 → 오른쪽 위 ••• → 연결(Connections) → 방금 만든 통합 선택
+   (하위 표·프로젝트 글은 자동으로 같이 읽혀요. 원본 페이지가 아니라 복제본에 연결하세요.)
+3. **내 컴퓨터에서 확인**: `.env.example`을 복사해 이름을 `.env`로 바꾸고 `NOTION_TOKEN=` 뒤에 시크릿을 붙여 넣어요.
+   `.env`는 비밀번호 메모 같은 파일이라 GitHub에는 올라가지 않아요.
+   그다음 터미널에서 아래 줄을 실행해요(차례로 노션 읽기 / 사이트 만들기 / 열어 보기).
+   ```
+   python3 scripts/sync.py && python3 scripts/build.py --local && open dist/index.html
+   ```
+4. **인터넷에 올리기(GitHub Pages, 무료)**
+   - GitHub에 새 저장소 만들기. 이름을 `아이디.github.io`로 하면 주소가 `https://아이디.github.io`가 돼요.
+   - 이 폴더를 그 저장소에 올리기(`content/`, `dist/`, `.env`는 자동으로 빠져요)
+   - 저장소 Settings → Secrets and variables → Actions → New repository secret: 이름 `NOTION_TOKEN`, 값 = 시크릿
+   - Settings → Pages → Source: **GitHub Actions**
+   - Actions 탭 → *Notion → site* → Run workflow
+
+## 운영
+
+- 노션을 고치면 1시간 안에 사이트에 반영돼요. 바로 반영하려면 Actions 탭 → Run workflow.
+- 동기화가 실패하면(토큰 문제, 노션 장애 등) 배포하지 않아서, 이미 올라간 사이트는 그대로 남아요.
+- 그림은 WebP로 줄이고, 아이폰 영상(HEVC)은 어느 브라우저에서나 재생되게 H.264로 바꿔요.
+- 이메일은 노션 `Let’s get in touch` 표에 적힌 그대로 사이트에 공개돼요.
+- GitHub는 60일 동안 저장소에 변화가 없으면 자동 실행을 멈춰요. 그때는 Actions 탭에서 다시 켜면 돼요.
+
+## 알아 둘 점
+
+- 표의 줄 순서는 노션에서 줄을 만든 순서예요(노션 API가 보기(탭)에서 끌어 옮긴 순서를 알려 주지 않아요).
+  프로젝트는 `날짜` 최신순이에요.
+- 노션 보기 이름(예: Industry → *Experience*)과 위쪽 메뉴 이름은 `site.config.json`에서 바꿔요.
+- 프로젝트 주소(`projects/amet-2026/` 등)는 `site.config.json`의 `slugs`에서 정해요.
+  새 프로젝트는 제목에서 영문만 따서 자동으로 만들어요.
+- 나만의 도메인은 저장소 Settings → Pages → Custom domain에서 연결할 수 있어요.
