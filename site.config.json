@@ -10,7 +10,7 @@
   },
 
   "hero": {
-    "facts": ["education", "awards"],
+    "facts": ["awards"],
     "education_group": "Education"
   },
 

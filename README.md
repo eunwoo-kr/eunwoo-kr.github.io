@@ -65,6 +65,7 @@ site.config.json   설정(노션 페이지 ID, 표마다 보여 주는 방식, �
   거기 없는 새 줄은 만든 순서대로 맨 아래에 붙어요. 노션에서 줄을 끌어 순서를 바꾸면 `row_order`도 같이 바꿔요.
   프로젝트는 `날짜` 최신순이에요.
 - 노션 보기 이름(예: Industry → *Experience*)과 위쪽 메뉴 이름은 `site.config.json`에서 바꿔요.
+- 맨 위 소개 오른쪽 칸에는 상만 나와요(`hero.facts`). 학교(Education 표 첫 줄)도 넣으려면 `["awards", "education"]`처럼 적어요.
 - 프로젝트 첫 사진(노션 `커버`)은 칸을 꽉 채워요. 세로로 긴 포스터는 위쪽(대회 이름)이 보이고,
   프로젝트마다 다르게 하려면 `site.config.json`의 `cover_position`에 `top`·`center`·`bottom`(뒤에 ` zoom`을 붙이면 10% 확대)을 적어요.
 - 프로젝트 주소(`projects/amet-2026/` 등)는 `site.config.json`의 `slugs`에서 정해요.
