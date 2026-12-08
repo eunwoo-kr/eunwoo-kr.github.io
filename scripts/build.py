@@ -144,6 +144,8 @@ class Project:
     def __init__(self, row, cfg, slug):
         self.row = row
         self.id = norm_id(row.get("id"))
+        positions = {norm_id(k): v for k, v in (cfg.get("cover_position") or {}).items()}
+        self.cover_position = positions.get(self.id, "")
         self.slug = slug
         self.path = f"projects/{slug}/"
         self.title_rich = title_rich(row)
@@ -504,7 +506,19 @@ def projects_section(site, ctx, sid, heading, prose, dbid):
             meta.append(f'<span class="award">{esc(strip_emoji(p.award))}</span>')
         frames = []
         for i, (src, cap) in enumerate(p.frames):
-            frames.append(f'<a class="frame" href="{href}" tabindex="-1">'
+            klass = "frame"
+            if i == 0 and p.cover and src == p.cover:
+                # The 커버 picture fills its frame like a Notion gallery card (page images stay
+                # whole). Posters (taller than wide) keep their top, where the event name is,
+                # unless site.config.json sets "cover_position" for the project:
+                # "top" | "center" | "bottom", optionally followed by " zoom" (10 % closer).
+                info = ctx.media.get(src, {})
+                tall = info.get("h", 0) > info.get("w", 1) * 1.02
+                words = (p.cover_position or ("top" if tall else "center")).split()
+                klass = "frame is-cover" + "".join(
+                    f" pos-{w}" if w in ("top", "center", "bottom") else " zoom" if w == "zoom" else ""
+                    for w in words)
+            frames.append(f'<a class="{klass}" href="{href}" tabindex="-1">'
                           f'<span class="frame-img">{img_tag(src, ctx, alt=cap or p.title, lazy=True)}</span>'
                           f'<span class="frame-cap">{esc(cap)}</span></a>')
         frames_html = f'<div class="frames n{len(frames)}">{"".join(frames)}</div>' if frames else ""

@@ -178,9 +178,17 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
   height: 100%;
   object-fit: contain;
   padding: 12px;
-  transition: transform 0.35s var(--ease);
+  transition: translate 0.35s var(--ease), scale 0.35s var(--ease);
 }
-.frame:hover .frame-img img { transform: translateY(-4px); }
+/* translate / scale rather than transform: the entry animation owns transform and would undo them */
+.frame:hover .frame-img img { translate: 0 -4px; }
+/* The 커버 picture fills its frame like a Notion gallery card (build.py, "cover_position") */
+.frame.is-cover .frame-img img { object-fit: cover; object-position: center; padding: 0; }
+.frame.is-cover.pos-top .frame-img img { object-position: center top; transform-origin: center top; }
+.frame.is-cover.pos-bottom .frame-img img { object-position: center bottom; transform-origin: center bottom; }
+.frame.is-cover.zoom .frame-img img { scale: 1.1; }
+.frame.is-cover:hover .frame-img img { translate: none; scale: 1.03; }
+.frame.is-cover.zoom:hover .frame-img img { scale: 1.13; }
 .frame-cap {
   display: -webkit-box;
   -webkit-line-clamp: 2;

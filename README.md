@@ -63,6 +63,8 @@ site.config.json   설정(노션 페이지 ID, 표마다 보여 주는 방식, �
 - 표의 줄 순서는 노션에서 줄을 만든 순서예요(노션 API가 보기(탭)에서 끌어 옮긴 순서를 알려 주지 않아요).
   프로젝트는 `날짜` 최신순이에요.
 - 노션 보기 이름(예: Industry → *Experience*)과 위쪽 메뉴 이름은 `site.config.json`에서 바꿔요.
+- 프로젝트 첫 사진(노션 `커버`)은 칸을 꽉 채워요. 세로로 긴 포스터는 위쪽(대회 이름)이 보이고,
+  프로젝트마다 다르게 하려면 `site.config.json`의 `cover_position`에 `top`·`center`·`bottom`(뒤에 ` zoom`을 붙이면 10% 확대)을 적어요.
 - 프로젝트 주소(`projects/amet-2026/` 등)는 `site.config.json`의 `slugs`에서 정해요.
   새 프로젝트는 제목에서 영문만 따서 자동으로 만들어요.
 - 나만의 도메인은 저장소 Settings → Pages → Custom domain에서 연결할 수 있어요.
