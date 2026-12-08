@@ -33,6 +33,18 @@ def esc(text):
     return html.escape(str(text or ""), quote=True)
 
 
+SAFE_SCHEMES = {"http", "https", "mailto", "tel"}
+
+
+def safe_url(url):
+    """Keep web, mail and phone links and addresses on this site. Drop anything else
+    (javascript:, data:, vbscript:, file: …) so that no link copied from Notion can run code here."""
+    url = str(url or "").strip()
+    probe = re.sub(r"[\x00-\x20\x7f]", "", url).lower()  # browsers ignore these inside a scheme
+    scheme = re.match(r"([a-z][a-z0-9+.\-]*):", probe)
+    return "" if scheme and scheme.group(1) not in SAFE_SCHEMES else url
+
+
 def ascii_slug(text):
     """'GDGoC Dev Hackathon 2026' -> 'gdgoc-dev-hackathon-2026' (non-Latin letters are dropped)."""
     text = unicodedata.normalize("NFKD", str(text or "")).encode("ascii", "ignore").decode()

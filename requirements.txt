@@ -1,2 +1,3 @@
-# Optional: shrinks images and stores them as WebP. Without it the site still builds.
-Pillow>=10
+# Optional: shrinks images, stores them as WebP and removes photo metadata (GPS etc.).
+# Pinned to one version so an unexpected new release never runs next to the Notion key.
+Pillow==13.0.0

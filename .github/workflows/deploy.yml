@@ -7,10 +7,10 @@ on:
   push:
     branches: [main]
 
+# Least privilege: the build job, which also runs downloaded code (Pillow, ffmpeg), can only
+# read this repository. Only the deploy job may publish to GitHub Pages.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -20,9 +20,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # Every action is pinned to an exact commit, so a moved tag cannot slip in other code.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -34,21 +37,21 @@ jobs:
           fi
 
       - name: Restore media downloaded by earlier runs
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: content/media
           key: media-${{ github.run_id }}
           restore-keys: media-
 
-      # If this step fails (wrong token, page not shared, Notion down), the run stops here
-      # and the site that is already online stays exactly as it was.
+      # The Notion key is given to this one step only. If the step fails (wrong key, page not
+      # shared, Notion down), the run stops here and the site already online stays as it was.
       - name: Pull the page from Notion
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
         run: python scripts/sync.py
 
       - name: Keep media for the next run
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         continue-on-error: true   # "already exists" when nothing changed
         with:
           path: content/media
@@ -57,18 +60,19 @@ jobs:
       - name: Build the site
         run: python scripts/build.py
 
-      - uses: actions/configure-pages@v5
-
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: dist
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write      # publish to GitHub Pages
+      id-token: write   # prove that the deployment comes from this workflow
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

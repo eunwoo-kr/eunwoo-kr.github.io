@@ -9,6 +9,7 @@ introduction, every heading starts a section, and each inline database is drawn 
 style site.config.json gives it (projects / groups / contact / list)."""
 
 import argparse
+import base64
 import hashlib
 import json
 import re
@@ -25,6 +26,22 @@ from common import (ASSETS, CONTENT, DIST, anchor, ascii_slug, esc, load_config,
 KST = timezone(timedelta(hours=9))
 FONT_CSS = ("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/"
             "pretendardvariable-dynamic-subset.min.css")
+# Fingerprint of that exact file: browsers refuse it if the CDN ever serves something else.
+FONT_SRI = "sha384-GIdEBaqGN9mNkDkMkzMHW8EKUqtpPIe/sLj1X7DIrnc9uPtLROJgmuDlh+3rBw0j"
+
+# The only inline script; the security policy below allows exactly this text and nothing else.
+INLINE_JS = "document.documentElement.classList.add('js')"
+_INLINE_JS_HASH = "sha256-" + base64.b64encode(hashlib.sha256(INLINE_JS.encode()).digest()).decode()
+# Content Security Policy for the published site: scripts only from this site, fonts and the
+# font stylesheet from jsDelivr, video players only from YouTube / Vimeo, no plugins or forms.
+CSP = ("default-src 'self'; "
+       f"script-src 'self' '{_INLINE_JS_HASH}'; "
+       "style-src 'self' https://cdn.jsdelivr.net; "
+       "font-src 'self' https://cdn.jsdelivr.net; "
+       "img-src 'self' data: https:; "
+       "media-src 'self' https:; "
+       "frame-src https://www.youtube-nocookie.com https://player.vimeo.com; "
+       "connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'")
 
 
 # =============================================================================== properties
@@ -308,10 +325,13 @@ def page_shell(site, depth, title, description, body, page_class="", path=""):
     if site_cfg.get("og_image") and site_cfg.get("url"):
         og_image = (f'<meta property="og:image" content="{esc(site_cfg["url"].rstrip("/") + "/" + site_cfg["og_image"])}">'
                     '<meta name="twitter:card" content="summary_large_image">')
+    # Not for --local: browsers give files opened from disk no origin, so 'self' would block them.
+    csp = "" if ctx.local else f'<meta http-equiv="Content-Security-Policy" content="{CSP}">\n'
     return f"""<!DOCTYPE html>
 <html lang="{esc(site_cfg.get('lang', 'ko'))}">
 <head>
 <meta charset="utf-8">
+{csp}<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
@@ -320,9 +340,9 @@ def page_shell(site, depth, title, description, body, page_class="", path=""):
 <meta property="og:type" content="website">{og_image}
 {canonical}{favicon}
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="{FONT_CSS}">
+<link rel="stylesheet" href="{FONT_CSS}" integrity="{FONT_SRI}" crossorigin="anonymous">
 <link rel="stylesheet" href="{ctx.asset('assets/style.css')}?v={ASSET_VERSION}">
-<script>document.documentElement.classList.add('js')</script>
+<script>{INLINE_JS}</script>
 </head>
 <body class="{page_class}">
 <a class="skip-link" href="#main">본문 바로가기</a>

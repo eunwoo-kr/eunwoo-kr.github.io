@@ -6,7 +6,7 @@ new Notion feature never breaks the build."""
 import re
 import urllib.parse
 
-from common import anchor, esc, norm_id, plain
+from common import anchor, esc, norm_id, plain, safe_url
 
 COLORS = {"gray", "brown", "orange", "yellow", "green", "blue", "purple", "pink", "red"}
 
@@ -41,7 +41,7 @@ class Ctx:
             return target + ("#" + frag if frag else "")
         if nid:
             return ""  # a private Notion page: keep the words, drop the dead link
-        return url
+        return safe_url(url)
 
 
 # --------------------------------------------------------------------------- rich text
@@ -94,7 +94,9 @@ def _mention(t, ctx):
             return f'<a href="{esc(ctx.href(ctx.links[nid]))}">{text}</a>'
         return text
     if kind == "link_preview":
-        url = (m.get("link_preview") or {}).get("url", "")
+        url = safe_url((m.get("link_preview") or {}).get("url", ""))
+        if not url:
+            return text
         return f'<a href="{esc(url)}" target="_blank" rel="noopener">{text or esc(url)}</a>'
     return text
 
@@ -112,7 +114,7 @@ def media_src(obj):
     if obj.get("local"):
         return obj["local"]
     if obj.get("type") == "external":
-        return (obj.get("external") or {}).get("url", "")
+        return safe_url((obj.get("external") or {}).get("url", ""))
     return ""
 
 
@@ -250,7 +252,7 @@ def block(b, ctx, shift=0):
     if kind in ("image", "video", "audio", "file", "pdf"):
         return figure(b, ctx)
     if kind in ("bookmark", "embed", "link_preview"):
-        url = obj.get("url", "")
+        url = safe_url(obj.get("url", ""))
         yt = _youtube(url)
         if yt:
             return (f'<figure class="media video"><div class="embed"><iframe '

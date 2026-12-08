@@ -111,9 +111,19 @@ def _ext(name):
     return suffix if 1 < len(suffix) <= 6 else ""
 
 
+PRIVATE_INFO = ("exif", "xmp", "XML:com.adobe.xmp", "comment")
+
+
+def _has_private_info(im):
+    """Phone photos carry EXIF (where and when, which phone) that must not reach the web."""
+    return (any(im.info.get(k) for k in PRIVATE_INFO) or bool(getattr(im, "text", None))
+            or len(im.getexif()) > 0)
+
+
 def optimize(path):
-    """With Pillow installed: scale images wider than MAX_IMAGE_WIDTH down and store PNG/JPEG
-    as WebP when that is clearly smaller. Returns the path of the file that was kept."""
+    """With Pillow installed: scale images wider than MAX_IMAGE_WIDTH down, store PNG/JPEG
+    as WebP when that is clearly smaller, and always drop EXIF/XMP (GPS position, camera,
+    time). Returns the path of the file that was kept."""
     if path.suffix not in RESIZABLE:
         return path
     try:
@@ -124,7 +134,10 @@ def optimize(path):
         with Image.open(path) as src:
             if getattr(src, "is_animated", False):
                 return path
+            private = _has_private_info(src)
             im = ImageOps.exif_transpose(src)
+            for key in PRIVATE_INFO:
+                im.info.pop(key, None)
             resized = im.width > MAX_IMAGE_WIDTH
             if resized:
                 im = im.copy()
@@ -132,20 +145,20 @@ def optimize(path):
             if im.mode not in ("RGB", "RGBA"):
                 im = im.convert("RGBA" if "transparency" in im.info or "A" in im.getbands() else "RGB")
             if path.suffix == ".webp":
-                if resized:
-                    im.save(path, "WEBP", quality=86, method=6)
+                if resized or private:
+                    im.save(path, "WEBP", quality=86, method=6, exif=b"")
                 return path
             webp = path.with_suffix(".webp")
-            im.save(webp, "WEBP", quality=86, method=6)
+            im.save(webp, "WEBP", quality=86, method=6, exif=b"")
             if webp.stat().st_size < path.stat().st_size * 0.9:
                 path.unlink()
                 return webp
             webp.unlink()
-            if resized:
+            if resized or private:
                 if path.suffix == ".png":
                     im.save(path, "PNG", optimize=True)
                 else:
-                    im.convert("RGB").save(path, "JPEG", quality=86, progressive=True)
+                    im.convert("RGB").save(path, "JPEG", quality=90, progressive=True, exif=b"")
             return path
     except Exception as e:
         print(f"  note: kept {path.name} as it was ({type(e).__name__})")
@@ -173,6 +186,23 @@ def _probe(path):
         return None
 
 
+def _strip_video_metadata(path):
+    """Copy the picture and sound into a new file without metadata (place, time, phone model)
+    and without extra data tracks. Nothing is re-encoded, so quality stays the same."""
+    tmp = path.with_name(path.stem + "-clean" + path.suffix)
+    cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(path), "-map", "0:v:0", "-map", "0:a:0?",
+           "-c", "copy", "-map_metadata", "-1", "-map_chapters", "-1"]
+    if path.suffix == ".mp4":
+        cmd += ["-movflags", "+faststart"]
+    try:
+        subprocess.run(cmd + [str(tmp)], check=True, timeout=600, capture_output=True)
+        tmp.replace(path)
+    except (subprocess.SubprocessError, OSError) as e:
+        tmp.unlink(missing_ok=True)
+        print(f"  WARNING: could not remove metadata from {path.name} ({type(e).__name__})")
+    return path
+
+
 def web_video(path):
     """Browsers other than Safari often cannot play HEVC (iPhone) video: with ffmpeg
     installed, re-encode such files as H.264 MP4 and save a poster frame."""
@@ -183,13 +213,13 @@ def web_video(path):
         return path
     codec = probe[0]
     target = path.with_suffix(".mp4")
-    if codec == "h264" and path.suffix == ".mp4":
-        pass
-    elif codec in ("vp8", "vp9", "av1") and path.suffix == ".webm":
-        pass
+    if (codec == "h264" and path.suffix == ".mp4") or (codec in ("vp8", "vp9", "av1") and path.suffix == ".webm"):
+        path = _strip_video_metadata(path)
     else:
         tmp = path.with_name(path.stem + "-h264.mp4")
+        # -map_metadata -1: phones store where and when a video was shot; leave all of it out.
         cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(path), "-map", "0:v:0", "-map", "0:a:0?",
+               "-map_metadata", "-1", "-map_chapters", "-1",
                "-c:v", "libx264", "-preset", "medium", "-crf", "22", "-pix_fmt", "yuv420p",
                "-vf", "scale='min(1920,iw)':-2", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart",
                str(tmp)]
