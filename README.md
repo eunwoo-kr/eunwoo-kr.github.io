@@ -66,13 +66,10 @@ site.config.json   설정(노션 페이지 ID, 표마다 보여 주는 방식, �
   프로젝트는 `날짜` 최신순이에요.
 - 노션 보기 이름(예: Industry → *Experience*)과 위쪽 메뉴 이름은 `site.config.json`에서 바꿔요.
 - 맨 위 소개 오른쪽 칸에는 상만 나와요(`hero.facts`). 학교(Education 표 첫 줄)도 넣으려면 `["awards", "education"]`처럼 적어요.
-- 프로젝트 카드에는 글 속 그림 두 장이 먼저 나오고 노션 `커버`가 마지막에 나와요(`cover_last: true`).
-  `cover_last`를 지우면 `커버`가 맨 앞으로 와요. `커버`는 칸을 꽉 채우고, 세로로 긴 포스터는 위쪽(대회 이름)이 보여요.
+- 프로젝트 첫 사진(노션 `커버`)은 칸을 꽉 채워요. 세로로 긴 포스터는 위쪽(대회 이름)이 보이고,
   프로젝트마다 다르게 하려면 `site.config.json`의 `cover_position`에 `top`·`center`·`bottom`(뒤에 ` zoom`을 붙이면 10% 확대)을 적어요.
 - 링크를 메신저에 붙였을 때 뜨는 미리보기 그림은 `assets/og.jpg`(1200×630)예요. `site.og_image`에서 바꿔요.
-- 영상이 재생되기 전에 보이는 정지 장면은 0.5초 지점이에요. 다른 순간을 쓰려면 `poster_at`에
-  `"영상 파일 이름(확장자 빼고)": 초`를 적어요.
-- 글 속 그림은 누르면 크게 볼 수 있어요(`assets/site.js`).
+- 인쇄하거나 PDF로 저장하면 메뉴·커버·버튼 없이 글과 그림만 나와요(`assets/style.css` 맨 아래).
 - 프로젝트 주소(`projects/amet-2026/` 등)는 `site.config.json`의 `slugs`에서 정해요.
   새 프로젝트는 제목에서 영문만 따서 자동으로 만들어요.
 - 나만의 도메인은 저장소 Settings → Pages → Custom domain에서 연결할 수 있어요.

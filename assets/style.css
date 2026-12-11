@@ -116,22 +116,18 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
 }
 .hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
-  gap: 24px 6%;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) auto;
+  gap: 5%;
   align-items: start;
 }
-/* The awards and the button share the right column, so the first screen reads as two blocks. */
-.hero-statement { grid-row: 1 / span 2; }
-.hero-grid .button { grid-column: 2; justify-self: start; }
-.hero-statement p { font-size: var(--lead); line-height: 1.52; max-width: 60ch; margin-bottom: 0.8em; text-wrap: balance; }
+.hero-statement p { font-size: var(--lead); line-height: 1.52; max-width: 54ch; margin-bottom: 0.8em; }
 .hero-statement p:last-child { margin-bottom: 0; }
 .hero-facts { list-style: none; margin: 0; padding: 0; line-height: 1.5; }
 .hero-facts li + li { margin-top: 0.55rem; }
 .hero-facts .fact-main { font-weight: 600; }
-.hero-facts a { color: var(--ink); }
+.hero-facts a { color: var(--muted); }
 .hero-facts a:hover { color: var(--accent); }
-.fact-award { display: block; color: var(--accent); font-weight: 600; }
+.fact-award { display: block; color: var(--accent); }
 
 /* ---------------------------------------------------------------- projects (sheet) */
 .sheet {
@@ -170,7 +166,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
 .run h3 { font-size: var(--h3); margin-bottom: 8px; }
 .run-meta { display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; margin: 0; font-size: var(--small); color: var(--muted); }
 .award { color: var(--accent); }
-.run-desc { margin: 0 0 0.6rem; max-width: 62ch; color: var(--ink-2); text-wrap: balance; }
+.run-desc { margin: 0 0 0.6rem; max-width: 62ch; color: var(--ink-2); }
 .run-link { font-size: var(--small); color: var(--accent); display: inline-flex; min-height: 36px; align-items: center; }
 .run-link:hover { color: var(--accent-deep); }
 
@@ -194,13 +190,16 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
 .frame.is-cover:hover .frame-img img { translate: none; scale: 1.03; }
 .frame.is-cover.zoom:hover .frame-img img { scale: 1.13; }
 .frame-cap {
-  display: block;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.9em;
   margin-top: 9px;
   font-size: var(--small);
   line-height: 1.45;
   color: var(--ink-2);
 }
-.frame-cap:empty { display: none; }
 
 /* ---------------------------------------------------------------- grouped rows */
 .rows-section, .split-section { padding-block: 56px; }
@@ -296,13 +295,14 @@ a.big-link:hover { text-decoration-color: currentColor; }
   object-fit: contain;
   background: var(--wash);
 }
-.project-hero.video { background: var(--wash); }
+.project-hero.video { background: #0d0f12; }
 .project-hero.video video {
   width: auto;
   max-width: 100%;
   height: auto;
   max-height: min(640px, 72vh);
   margin-inline: auto;
+  background: #0d0f12;
 }
 .project-hero.video figcaption { background: var(--paper); margin-top: 0; padding-top: 0.7rem; }
 .project-hero figcaption, figure figcaption { margin-top: 0.7rem; font-size: var(--small); line-height: 1.5; color: var(--muted); }
@@ -311,8 +311,8 @@ a.big-link:hover { text-decoration-color: currentColor; }
 
 .jump {
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
-  gap: 40px;
+  grid-template-columns: minmax(160px, 0.4fr) minmax(0, 1fr);
+  gap: 6%;
   padding-block: 34px 10px;
 }
 .jump p { margin: 0; font-weight: 600; }
@@ -321,28 +321,27 @@ a.big-link:hover { text-decoration-color: currentColor; }
 
 .psec {
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
-  gap: 40px;
+  grid-template-columns: minmax(160px, 0.4fr) minmax(0, 1fr);
+  gap: 6%;
   padding-block: 40px;
   border-top: 1px solid var(--line);
   scroll-margin-top: 20px;
 }
 .jump + .wrap .psec:first-child { border-top: 0; }
 .psec > h2 { font-size: var(--lead); letter-spacing: -0.025em; }
-.psec-body { min-width: 0; max-width: 760px; }
+.psec-body { min-width: 0; max-width: 70ch; }
 .psec-body > :last-child { margin-bottom: 0; }
-.psec-body > figure:first-child { margin-top: 0; }
 .psec-body h3 { font-size: 1.125rem; line-height: 1.45; margin: 2.2rem 0 0.8rem; }
 .psec-body h3:first-child { margin-top: 0; }
 .psec-body h4 { font-size: var(--body); margin: 1.6rem 0 0.6rem; }
 .psec-body ul, .psec-body ol, .prose ul, .prose ol { padding-left: 1.25rem; margin: 0 0 1.1rem; }
-.psec-body li, .prose li { margin-bottom: 0.45rem; line-height: 1.7; text-wrap: pretty; }
+.psec-body li, .prose li { margin-bottom: 0.45rem; line-height: 1.7; }
 .psec-body li::marker { color: var(--muted); }
 .psec-body ul.todo { list-style: none; padding-left: 0; }
 
 .media { margin: 1.6rem 0; }
 .media img { width: 100%; height: auto; max-height: 620px; object-fit: contain; background: var(--wash); }
-.media.video { background: var(--wash); }
+.media.video { background: #0d0f12; }
 .media.video video { width: auto; max-width: 100%; height: auto; max-height: 620px; margin-inline: auto; }
 .media.video figcaption { background: var(--paper); margin-top: 0; padding-top: 0.7rem; }
 .embed { position: relative; aspect-ratio: 16 / 9; background: #000; }
@@ -406,21 +405,6 @@ figure.code pre code { background: none; padding: 0; }
 .pager a span { font-size: var(--small); font-weight: 400; color: var(--muted); letter-spacing: 0; }
 .pager-next { margin-left: auto; text-align: right; align-items: flex-end; }
 
-/* Click a figure to read it large (site.js): diagram labels are small inside the text column. */
-.zoomable { cursor: zoom-in; }
-dialog.zoom {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  max-width: 96vw;
-  max-height: 94vh;
-  overflow: visible;
-  cursor: zoom-out;
-}
-dialog.zoom img { width: auto; height: auto; max-width: 96vw; max-height: 94vh; object-fit: contain; background: #fff; }
-dialog.zoom::backdrop { background: rgba(13, 15, 18, 0.82); }
-dialog.zoom:focus, dialog.zoom:focus-visible { outline: none; }
-
 .notfound { padding-block: 80px 120px; }
 .notfound h1 { font-size: var(--display); letter-spacing: -0.05em; margin-bottom: 1rem; }
 
@@ -452,10 +436,11 @@ dialog.zoom:focus, dialog.zoom:focus-visible { outline: none; }
 /* ---------------------------------------------------------------- smaller screens */
 @media (max-width: 1080px) {
   :root { --gutter: 32px; }
-  .sheet, .group, .split-section, .psec, .jump { grid-template-columns: 160px minmax(0, 1fr); gap: 28px; }
+  .sheet, .group, .split-section { grid-template-columns: 160px minmax(0, 1fr); gap: 28px; }
   .run-head { grid-template-columns: 1fr; gap: 10px; }
   .frame-img { height: 190px; }
   .hero-grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+  .hero-grid .button { grid-column: 1 / -1; }
 }
 @media (max-width: 760px) {
   :root { --gutter: 20px; }
@@ -463,24 +448,18 @@ dialog.zoom:focus, dialog.zoom:focus-visible { outline: none; }
   .brand { padding-top: 8px; }
   .site-nav { flex-wrap: wrap; justify-content: flex-end; gap: 0 18px; max-width: 260px; }
   .site-nav a { min-height: 38px; }
-  /* The banner is drawn for a wide strip; on a phone it is shown taller so its words can be read. */
-  .cover { height: min(54vw, 260px); }
   .hero-grid { grid-template-columns: 1fr; gap: 24px; }
-  .hero-statement { grid-row: auto; }
-  .hero-grid .button { grid-column: 1; }
   .hero-statement p { font-size: 1.1875rem; }
   .sheet { display: block; padding-bottom: 40px; }
   .rail { position: static; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 24px; }
   .rail h2 { margin: 0; }
   .js .rail-filters { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; gap: 0 14px; }
-  .rail-filters button { min-height: 44px; }
-  .run-link { min-height: 44px; }
+  .rail-filters button { min-height: 36px; }
   .run + .run { margin-top: 48px; }
   .frames { grid-template-columns: 1fr 1fr; }
   .frames .frame:first-child { grid-column: 1 / -1; }
   .frames .frame:first-child .frame-img { height: 220px; }
-  /* The two small pictures are thumbnails on a phone: only the large one keeps its caption. */
-  .frames .frame:not(:first-child) .frame-cap { display: none; }
+  .frames .frame:first-child .frame-cap:empty { display: none; }
   .frames .frame:first-child { margin-bottom: 2px; }
   .frame-img { height: 140px; }
   .frame-img img { padding: 8px; }
@@ -489,20 +468,20 @@ dialog.zoom:focus, dialog.zoom:focus-visible { outline: none; }
   .r-date { text-align: left; }
   .contact-grid { grid-template-columns: 1fr; }
   .interests li { grid-template-columns: 1fr; }
+  /* Project pages on a phone: a shorter opening, larger tap targets, tighter sections. */
   .lead { font-size: 1.125rem; line-height: 1.58; }
   .project-intro h1 { margin-bottom: 18px; }
   .facts { grid-template-columns: 1fr; gap: 12px; padding-block: 18px; }
   .facts dt { margin-bottom: 2px; }
+  .project-page .project-hero.video, .project-page .media.video { background: var(--wash); }
+  .project-page .project-hero.video video { background: none; }
   .jump { display: block; }
   .jump p { margin-bottom: 6px; }
   .jump div { gap: 0 18px; }
   .jump a { min-height: 44px; }
   .psec { grid-template-columns: 1fr; gap: 14px; padding-block: 26px; }
-  .psec-body li, .prose li { line-height: 1.62; }
-  /* A zoomed figure is twice the screen width and can be dragged around. */
-  dialog.zoom { width: 100vw; height: 100dvh; max-width: none; max-height: none; overflow: auto; background: #fff; }
-  dialog.zoom[open] { display: flex; align-items: center; }
-  dialog.zoom img { flex: none; max-width: none; max-height: none; width: 200vw; }
+  .psec-body > figure:first-child { margin-top: 0; }
+  .psec-body li { line-height: 1.62; text-wrap: pretty; }
   .pager { flex-direction: column; }
   .pager-next { margin-left: 0; text-align: left; align-items: flex-start; }
   .rows-section, .split-section, .contact { padding-block: 40px; }
@@ -510,7 +489,7 @@ dialog.zoom:focus, dialog.zoom:focus-visible { outline: none; }
 
 /* ---------------------------------------------------------------- print / save as PDF */
 @media print {
-  .site-header, .cover, .rail-filters, .skip-link, .button, .jump, .pager, .site-footer, .run-link, dialog, video { display: none !important; }
+  .site-header, .cover, .rail-filters, .skip-link, .button, .jump, .pager, .site-footer, .run-link, video { display: none !important; }
   :root { --gutter: 0px; }
   body { color: #000; font-size: 10.5pt; line-height: 1.5; }
   a { color: inherit; }
@@ -528,4 +507,10 @@ dialog.zoom:focus, dialog.zoom:focus-visible { outline: none; }
   .psec > h2 { margin-bottom: 8px; }
   .media img, .project-hero img { max-height: 380px; }
   .toggle summary::before { display: none; }
+  .hero-statement p { max-width: 60ch; text-wrap: balance; }
+  .hero-facts a { color: inherit; }
+  .fact-award { font-weight: 600; }
+  /* On paper nothing is cut off: the large picture keeps its whole caption, the two small ones have none. */
+  .frame-cap { display: block; overflow: visible; min-height: 0; -webkit-line-clamp: unset; }
+  .frame-cap:empty, .frames .frame:not(:first-child) .frame-cap { display: none; }
 }

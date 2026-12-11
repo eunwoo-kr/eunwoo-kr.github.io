@@ -73,7 +73,6 @@ class Media:
             existing = self._download(url, key, ext)
         rel = "media/" + existing.name
         if rel not in self.used:
-            make_poster(existing)  # also for a file kept from an earlier run
             self.used[rel] = _describe(existing)
         return rel
 
@@ -167,9 +166,6 @@ def optimize(path):
 
 
 VIDEO_EXT = {".mp4", ".mov", ".m4v", ".webm"}
-# Which moment of a video becomes its still picture: {"<media file name without extension>": seconds}.
-# Filled from "poster_at" in site.config.json; videos it does not list use 0.5 s.
-POSTER_AT = {}
 
 
 def _probe(path):
@@ -236,31 +232,15 @@ def web_video(path):
         except (subprocess.SubprocessError, OSError) as e:
             tmp.unlink(missing_ok=True)
             print(f"  note: could not convert {path.name} ({type(e).__name__}); kept the original")
-    make_poster(path)
+    poster = path.with_name(path.stem + "-poster.jpg")
+    if not poster.exists():
+        try:
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", "0.5", "-i", str(path), "-frames:v", "1",
+                            "-vf", "scale='min(1600,iw)':-2", "-q:v", "3", str(poster)],
+                           check=True, timeout=120, capture_output=True)
+        except (subprocess.SubprocessError, OSError):
+            poster.unlink(missing_ok=True)
     return path
-
-
-def _poster_for(path):
-    """(file, seconds): where a video's still picture is kept and which moment it shows.
-    A moment set in "poster_at" gets its own file name, so changing it makes a new picture."""
-    at = POSTER_AT.get(path.stem)
-    if at is None:
-        return path.with_name(path.stem + "-poster.jpg"), 0.5
-    return path.with_name(f"{path.stem}-poster-{str(at).replace('.', '_')}s.jpg"), at
-
-
-def make_poster(path):
-    if path.suffix not in VIDEO_EXT or not shutil.which("ffmpeg"):
-        return
-    poster, at = _poster_for(path)
-    if poster.exists():
-        return
-    try:
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", str(at), "-i", str(path), "-frames:v", "1",
-                        "-vf", "scale='min(1600,iw)':-2", "-q:v", "3", str(poster)],
-                       check=True, timeout=120, capture_output=True)
-    except (subprocess.SubprocessError, OSError):
-        poster.unlink(missing_ok=True)
 
 
 def _describe(path):
@@ -269,7 +249,7 @@ def _describe(path):
         probe = _probe(path)
         if probe and probe[1]:
             info["w"], info["h"] = probe[1], probe[2]
-        poster = _poster_for(path)[0]
+        poster = path.with_name(path.stem + "-poster.jpg")
         if poster.exists():
             info["poster"] = "media/" + poster.name
         return info
@@ -369,11 +349,6 @@ def localize_page(page, media):
 # --------------------------------------------------------------------------- main
 def sync():
     cfg = load_config()
-    for name, seconds in (cfg.get("poster_at") or {}).items():
-        try:
-            POSTER_AT[str(name)] = float(seconds)
-        except (TypeError, ValueError):
-            print(f"  note: poster_at for {name} is not a number; ignored")
     root_id = norm_id(cfg.get("notion_page_id"))
     if not root_id:
         raise NotionError("site.config.json: notion_page_id is missing")

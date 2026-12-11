@@ -176,17 +176,17 @@ class Project:
                 self.intro_rest.append(b)
         self.summary = first_sentence(plain(self.lead["paragraph"]["rich_text"])) if self.lead else ""
 
-        # Card pictures: the 커버 first, then the write-up's first pictures. With "cover_last" in
-        # site.config.json the write-up's pictures lead and the 커버 closes the row.
-        shots, seen = [], ({self.cover} if self.cover else set())
+        frames, seen = [], set()
+        if self.cover:
+            frames.append((self.cover, ""))
+            seen.add(self.cover)
         for b in walk(row.get("blocks")):
             if b.get("type") == "image":
                 src = media_src(b["image"])
                 if src and src not in seen:
                     seen.add(src)
-                    shots.append((src, plain(b["image"].get("caption"))))
-        cover = [(self.cover, "")] if self.cover else []
-        self.frames = (shots[:2] + cover) if (cover and cfg.get("cover_last")) else (cover + shots)[:3]
+                    frames.append((src, plain(b["image"].get("caption"))))
+        self.frames = frames[:3]
 
 
 def walk(blocks):
@@ -413,10 +413,6 @@ def build_home(site):
         else:
             intro_html.append(render([b], ctx))
     facts = hero_facts(site, ctx)
-    # An intro written in another language than the page is marked, so screen readers pronounce it right.
-    intro_text = " ".join(plain(b["paragraph"].get("rich_text")) for b in site.intro if b.get("type") == "paragraph")
-    page_lang = site.cfg.get("site", {}).get("lang", "ko")
-    intro_lang = ' lang="en"' if page_lang == "ko" and intro_text.strip() and not re.search("[가-힣]", intro_text) else ""
     project_dbs = {p.db for p in site.projects}
     first_projects = next((anchor(t) for t, _, bl in site.sections
                            if any(norm_id(x.get("id")) in project_dbs for x in bl)), "")
@@ -425,7 +421,7 @@ def build_home(site):
     out.append(f"""<section class="hero wrap" aria-label="Introduction">
 <h1>{esc(site.root_title)}</h1>
 <div class="hero-grid">
-<div class="hero-statement"{intro_lang}>{''.join(intro_html)}</div>
+<div class="hero-statement">{''.join(intro_html)}</div>
 {facts}
 {button}
 </div>
@@ -535,7 +531,7 @@ def projects_section(site, ctx, sid, heading, prose, dbid):
         frames = []
         for i, (src, cap) in enumerate(p.frames):
             klass = "frame"
-            if p.cover and src == p.cover:
+            if i == 0 and p.cover and src == p.cover:
                 # The 커버 picture fills its frame like a Notion gallery card (page images stay
                 # whole). Posters (taller than wide) keep their top, where the event name is,
                 # unless site.config.json sets "cover_position" for the project:
