@@ -176,17 +176,17 @@ class Project:
                 self.intro_rest.append(b)
         self.summary = first_sentence(plain(self.lead["paragraph"]["rich_text"])) if self.lead else ""
 
-        frames, seen = [], set()
-        if self.cover:
-            frames.append((self.cover, ""))
-            seen.add(self.cover)
+        # Card pictures: the 커버 first, then the write-up's first pictures. With "cover_last" in
+        # site.config.json the write-up's pictures lead and the 커버 closes the row.
+        shots, seen = [], ({self.cover} if self.cover else set())
         for b in walk(row.get("blocks")):
             if b.get("type") == "image":
                 src = media_src(b["image"])
                 if src and src not in seen:
                     seen.add(src)
-                    frames.append((src, plain(b["image"].get("caption"))))
-        self.frames = frames[:3]
+                    shots.append((src, plain(b["image"].get("caption"))))
+        cover = [(self.cover, "")] if self.cover else []
+        self.frames = (shots[:2] + cover) if (cover and cfg.get("cover_last")) else (cover + shots)[:3]
 
 
 def walk(blocks):
@@ -323,10 +323,19 @@ def page_shell(site, depth, title, description, body, page_class="", path=""):
     canonical = ""
     if site_cfg.get("url"):
         canonical = f'<link rel="canonical" href="{esc(site_cfg["url"].rstrip("/") + "/" + path)}">\n'
-    og_image = ""
-    if site_cfg.get("og_image") and site_cfg.get("url"):
-        og_image = (f'<meta property="og:image" content="{esc(site_cfg["url"].rstrip("/") + "/" + site_cfg["og_image"])}">'
-                    '<meta name="twitter:card" content="summary_large_image">')
+    # Link previews (KakaoTalk, Slack, LinkedIn ...): the address, the site name and one picture.
+    og_extra = ""
+    if site_cfg.get("url"):
+        base = site_cfg["url"].rstrip("/") + "/"
+        og_extra += (f'\n<meta property="og:url" content="{esc(base + path)}">'
+                     f'\n<meta property="og:site_name" content="{esc(site.brand)}">')
+        if site_cfg.get("og_image"):
+            w, h = (list(site_cfg.get("og_image_size") or []) + [1200, 630])[:2]
+            og_extra += (f'\n<meta property="og:image" content="{esc(base + site_cfg["og_image"])}">'
+                         f'\n<meta property="og:image:width" content="{int(w)}">'
+                         f'\n<meta property="og:image:height" content="{int(h)}">'
+                         f'\n<meta property="og:image:alt" content="{esc(site_cfg.get("og_image_alt") or title)}">'
+                         '\n<meta name="twitter:card" content="summary_large_image">')
     # Not for --local: browsers give files opened from disk no origin, so 'self' would block them.
     csp = "" if ctx.local else f'<meta http-equiv="Content-Security-Policy" content="{CSP}">\n'
     return f"""<!DOCTYPE html>
@@ -339,7 +348,7 @@ def page_shell(site, depth, title, description, body, page_class="", path=""):
 <meta name="description" content="{esc(description)}">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(description)}">
-<meta property="og:type" content="website">{og_image}
+<meta property="og:type" content="website">{og_extra}
 {canonical}{favicon}
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="{FONT_CSS}" integrity="{FONT_SRI}" crossorigin="anonymous">
@@ -404,6 +413,10 @@ def build_home(site):
         else:
             intro_html.append(render([b], ctx))
     facts = hero_facts(site, ctx)
+    # An intro written in another language than the page is marked, so screen readers pronounce it right.
+    intro_text = " ".join(plain(b["paragraph"].get("rich_text")) for b in site.intro if b.get("type") == "paragraph")
+    page_lang = site.cfg.get("site", {}).get("lang", "ko")
+    intro_lang = ' lang="en"' if page_lang == "ko" and intro_text.strip() and not re.search("[가-힣]", intro_text) else ""
     project_dbs = {p.db for p in site.projects}
     first_projects = next((anchor(t) for t, _, bl in site.sections
                            if any(norm_id(x.get("id")) in project_dbs for x in bl)), "")
@@ -412,7 +425,7 @@ def build_home(site):
     out.append(f"""<section class="hero wrap" aria-label="Introduction">
 <h1>{esc(site.root_title)}</h1>
 <div class="hero-grid">
-<div class="hero-statement">{''.join(intro_html)}</div>
+<div class="hero-statement"{intro_lang}>{''.join(intro_html)}</div>
 {facts}
 {button}
 </div>
@@ -522,7 +535,7 @@ def projects_section(site, ctx, sid, heading, prose, dbid):
         frames = []
         for i, (src, cap) in enumerate(p.frames):
             klass = "frame"
-            if i == 0 and p.cover and src == p.cover:
+            if p.cover and src == p.cover:
                 # The 커버 picture fills its frame like a Notion gallery card (page images stay
                 # whole). Posters (taller than wide) keep their top, where the event name is,
                 # unless site.config.json sets "cover_position" for the project:

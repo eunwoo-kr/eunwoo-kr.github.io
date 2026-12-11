@@ -1,12 +1,15 @@
 {
   "notion_page_id": "42f5504fa4ec81b4b713c5b72869bdde",
+  "poster_at": {
+    "a2f9de2711be4af7": 7.6
+  },
 
   "site": {
     "lang": "ko",
     "brand": "EUNWOO",
     "title": "",
     "url": "https://eunwoo-kr.github.io",
-    "og_image": ""
+    "og_image": "assets/og.jpg"
   },
 
   "hero": {
@@ -55,7 +58,8 @@
       },
       "cover_position": {
         "e765504fa4ec83bbb423813ee49962b4": "bottom zoom"
-      }
+      },
+      "cover_last": true
     },
     "1545504fa4ec83708b6d01921c45ab0e": {
       "about": "Me in a nutshell (Education / Experience / Software tabs)",
