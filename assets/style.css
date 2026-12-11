@@ -419,6 +419,7 @@ dialog.zoom {
 }
 dialog.zoom img { width: auto; height: auto; max-width: 96vw; max-height: 94vh; object-fit: contain; background: #fff; }
 dialog.zoom::backdrop { background: rgba(13, 15, 18, 0.82); }
+dialog.zoom:focus, dialog.zoom:focus-visible { outline: none; }
 
 .notfound { padding-block: 80px 120px; }
 .notfound h1 { font-size: var(--display); letter-spacing: -0.05em; margin-bottom: 1rem; }
@@ -500,7 +501,8 @@ dialog.zoom::backdrop { background: rgba(13, 15, 18, 0.82); }
   .psec-body li, .prose li { line-height: 1.62; }
   /* A zoomed figure is twice the screen width and can be dragged around. */
   dialog.zoom { width: 100vw; height: 100dvh; max-width: none; max-height: none; overflow: auto; background: #fff; }
-  dialog.zoom img { max-width: none; max-height: none; width: 200vw; }
+  dialog.zoom[open] { display: flex; align-items: center; }
+  dialog.zoom img { flex: none; max-width: none; max-height: none; width: 200vw; }
   .pager { flex-direction: column; }
   .pager-next { margin-left: 0; text-align: left; align-items: flex-start; }
   .rows-section, .split-section, .contact { padding-block: 40px; }
