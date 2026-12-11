@@ -70,6 +70,8 @@ site.config.json   설정(노션 페이지 ID, 표마다 보여 주는 방식, �
   프로젝트마다 다르게 하려면 `site.config.json`의 `cover_position`에 `top`·`center`·`bottom`(뒤에 ` zoom`을 붙이면 10% 확대)을 적어요.
 - 링크를 메신저에 붙였을 때 뜨는 미리보기 그림은 `assets/og.jpg`(1200×630)예요. `site.og_image`에서 바꿔요.
 - 인쇄하거나 PDF로 저장하면 메뉴·커버·버튼 없이 글과 그림만 나와요(`assets/style.css` 맨 아래).
+- 페이지를 옮길 때 화면이 부드럽게 겹치며 넘어가고, 아래로 내리면 구역이 살짝 올라오며 나타나요(`assets/style.css`의 `motion` 두 구역).
+  빼려면 그 두 구역을 지워요. 움직임을 줄이도록 설정한 기기에서는 나타나지 않아요.
 - 프로젝트 주소(`projects/amet-2026/` 등)는 `site.config.json`의 `slugs`에서 정해요.
   새 프로젝트는 제목에서 영문만 따서 자동으로 만들어요.
 - 나만의 도메인은 저장소 Settings → Pages → Custom domain에서 연결할 수 있어요.
